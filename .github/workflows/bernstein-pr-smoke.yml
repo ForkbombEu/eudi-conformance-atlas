@@ -84,6 +84,22 @@ jobs:
             echo "Review and publication candidate landed."
           fi
 
+      - name: Diagnose review handoff
+        if: failure() && steps.bernstein.outcome == 'success'
+        run: |
+          report=docs/atlas-source-review.md
+          if git cat-file -e "HEAD:$report" 2>/dev/null; then
+            echo "Review exists in checked-out commit."
+          fi
+          git for-each-ref --format='%(objectname)' refs/heads/agent refs/heads/salvage |
+            while read -r sha; do
+              if git cat-file -e "$sha:$report" 2>/dev/null; then
+                echo "Review exists on an agent or salvage branch."
+              fi
+            done
+          grep -Eo 'merge_preflight|Merged worktree branch|Merge failed|Refusing to merge agent work|decision=held|quality gate failed|keeping merged work|no commits|uncommitted_changes_at_complete|already_committed' \
+            .sdd/runtime/orchestrator-debug.log 2>/dev/null | sort | uniq -c || true
+
       - name: Verify formatting, validators, feed, and production build
         run: |
           npx prettier --check .
