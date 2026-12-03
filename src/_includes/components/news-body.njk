@@ -1,3 +1,7 @@
+{% macro newsByline(release) -%}
+{% if release.ai_generated %}AI-generated briefing{% else %}By <a href="mailto:puria@forkbomb.eu">Puria Nafisi Azizi</a>{% endif %}
+{%- endmacro %}
+
 {% macro newsBody(release, documents, site) %}
 <p>{{ release.summary }}</p>
 {% for section in release.story %}

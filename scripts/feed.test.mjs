@@ -91,6 +91,26 @@ for (const [origin, prefix] of [
       }
       const latestPath = new URL([...originals][0]).pathname;
       assert.ok(home.includes(`href="${latestPath}">Read the story</a>`));
+      const archiveLead = archive.match(/<h2[^>]*><a href="([^"]+)"/)?.[1];
+      assert.equal(
+        archiveLead,
+        latestPath,
+        "The archive leads with the newest briefing",
+      );
+      assert.ok(archive.includes(`href="${latestPath}">Read more</a>`));
+      assert.match(archive, /AI-generated briefing/);
+      assert.match(archive, /mailto:puria@forkbomb\.eu">Puria Nafisi Azizi/);
+      assert.match(feed, /<name>Puria Nafisi Azizi<\/name>/);
+      assert.match(feed, /<p>AI-generated briefing<\/p>/);
+      const archiveImages = [
+        ...archive.matchAll(/<img [^>]*src="([^"]*\/assets\/news\/[^"]+)"/g),
+      ];
+      assert.equal(archiveImages.length, 1, "Only the lead is illustrated");
+      assert.ok(archiveImages[0][1].startsWith(`${prefix}assets/news/`));
+      assert.ok(home.includes(`src="${archiveImages[0][1]}"`));
+      assert.ok(
+        existsSync(path.join(output, archiveImages[0][1].slice(prefix.length))),
+      );
     } finally {
       rmSync(output, { recursive: true, force: true });
     }

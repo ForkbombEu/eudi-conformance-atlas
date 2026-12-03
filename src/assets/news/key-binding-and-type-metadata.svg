@@ -1,17 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" color="#261854">
-  <rect width="800" height="450" fill="#eeebfc"/>
-  <path d="M245 247H555" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="8 10"/>
-  <g stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-    <rect x="84" y="170" width="161" height="154" rx="15" fill="#fff"/>
-    <path d="M110 205h109m-109 28h77m-77 28h56" fill="none"/>
-    <rect x="555" y="170" width="161" height="154" rx="15" fill="#fff"/>
-    <circle cx="610" cy="247" r="22" fill="#dcd5ff"/>
-    <path d="M632 247h58m-16 0v18m-16-18v12" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <title>A key over a digital credential</title>
+  <path fill="#eeebfc" d="M0 0h800v450H0z"/>
+  <g transform="rotate(-12 355 225)">
+    <path d="M235 74h185l57 57v231H235z" fill="#261854"/>
+    <path d="M420 74v57h57z" fill="#6c53bb"/>
+    <path d="M270 151h113m-113 26h127m-127 26h80" fill="none" stroke="#dcd5ff" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="313" cy="285" r="24" fill="none" stroke="#dcd5ff" stroke-width="4"/>
   </g>
-  <rect x="341" y="194" width="118" height="106" rx="12" fill="currentColor"/>
-  <path d="M369 224h62m-62 23h44m-44 23h56" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="5"/>
-  <g fill="currentColor" font-family="Arial, sans-serif">
-    <text x="64" y="100" font-size="49" font-weight="700">Keys and type metadata</text>
-    <text x="64" y="395" font-size="24">Interim guidance for key binding and PID checks</text>
+  <g transform="rotate(-24 462 266)" fill="#dcd5ff" stroke="#261854" stroke-width="5" stroke-linejoin="round">
+    <path fill-rule="evenodd" d="M418 267a44 44 0 1 1 84 19h151v23h-26v19h-21v-19h-20v15h-21v-15h-75a44 44 0 0 1-72-42zm26 0a18 18 0 1 0 36 0 18 18 0 1 0-36 0z"/>
   </g>
 </svg>
