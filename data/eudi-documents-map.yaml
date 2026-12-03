@@ -4,6 +4,55 @@ description:
   A consolidated map of legal acts, implementing acts, ARF/WE BUILD documentation, cybersecurity and trust-service
   sources relevant to Credimi's EUDI conformance and interoperability evidence work.
 changelog:
+  - date: "2026-12-03"
+    slug: key-binding-and-type-metadata
+    image: /assets/news/key-binding-and-type-metadata.svg
+    title: Commission reads EUDI key binding as a plain JWK while PID type metadata stays open
+    summary:
+      The European Commission published an interim reading for the public key in the cnf claim of ETSI-profiled
+      attestations, and a community report questions how vct#integrity can work for the PID type. SD-JWT VC
+      also moved to the RFC Editor queue. None of this changes an ETSI text or an assessment pin.
+    story:
+      - title: Put the key in cnf as a JWK
+        source: https://github.com/eu-digital-identity-wallet/eudi-doc-standards-and-technical-specifications/issues/691
+        text:
+          On 1 December, the Commission published an interim erratum for ETSI TS 119 472-1 V1.2.1, clause 5.5.
+          It reads the cnf claim as carrying the subject public key as a jwk member, as HAIP 1.0 already requires,
+          and does not use the certificate representations. The Commission says wallets send a JWK during
+          OpenID4VCI issuance, so there is no certificate to place in cnf. It applies to key-bound attestations
+          only. The note is interim guidance, not an ETSI correction and not law. The Commission plans to ask
+          ETSI to remove the certificate representations in a future version. Test issued credentials for a jwk
+          in cnf and record that you applied the interim reading.
+        documents:
+          - EC-STS-ERRATA
+          - ETSI-TS-119-472-1
+      - title: An open question on vct#integrity for PID
+        source: https://github.com/eu-digital-identity-wallet/eudi-doc-standards-and-technical-specifications/issues/692
+        text:
+          A community contributor opened a discrepancy report on 2 December. ETSI TS 119 472-1 asks for type
+          metadata and a vct#integrity claim, but the PID type is the URN urn:eudi:pid:1, which cannot be fetched,
+          and the report says no authoritative metadata document is designated. The contributor proposes treating
+          vct#integrity as optional until one is published. This is a proposal. No Commission response was
+          recorded at review time, so do not treat the interim reading as adopted. Note how your tests handle PID
+          credentials with and without vct#integrity.
+        documents:
+          - ETSI-TS-119-472-1
+          - SD-JWT-VC
+      - title: SD-JWT VC enters the RFC Editor queue
+        source: https://datatracker.ietf.org/doc/draft-ietf-oauth-sd-jwt-vc/
+        text:
+          Draft 28 is dated 30 November and the IETF Datatracker shows the document in the RFC Editor queue,
+          awaiting reference checking and formatting. It is not yet an RFC. HAIP 1.0 and ARF still pin draft-13
+          and the draft conformance framework pins draft-16, so keep the assessment pin separate from the latest
+          draft. W3C also published a new Digital Credentials Working Draft on 3 December. It remains a draft.
+        documents:
+          - SD-JWT-VC
+          - W3C-DIGITAL-CREDENTIALS-API
+    added: []
+    updated:
+      - ETSI-TS-119-472-1
+      - SD-JWT-VC
+      - W3C-DIGITAL-CREDENTIALS-API
   - date: "2026-11-25"
     slug: wallet-interop-errata
     image: /assets/news/wallet-interop-errata.svg
@@ -1652,11 +1701,10 @@ flat_documents:
     type: w3c_spec
     layer: platform
     status: draft
-    status_date: "2026-11-23"
+    status_date: "2026-12-03"
     status_note:
-      Working Draft from the W3C Federated Identity Working Group, dated 23 November 2026. November work includes
-      document-origin request context and resetting the virtual-wallet test coordinator after a response
-      or decline. Still a Working Draft, not a Candidate Recommendation.
+      Working Draft from the W3C Federated Identity Working Group, dated 3 December 2026 (previous 23 November).
+      Still a Working Draft, not a Candidate Recommendation.
     summary: Browser API for presenting and issuing digital credentials through user agents and credential providers.
     relevance_for_eudi:
       Relevant to browser-mediated Wallet issuance and presentation and platform interoperability for remote
@@ -1695,7 +1743,9 @@ flat_documents:
     status_note:
       V1.2.1 remains the latest published version. Conversion to EN 319 472-1 is at early draft v1.2.2 (9 July 2026).
       Commission interim errata 680, 682 and 684 point testing to RFC 9901, fix the referenced mdoc
-      edition at ISO/IEC 18013-5:2021, and specify aka_vcts for derived SD-JWT VC types. No ETSI correction published.
+      edition at ISO/IEC 18013-5:2021, and specify aka_vcts for derived SD-JWT VC types. Interim erratum 691
+      (1 December 2026) reads the cnf claim as a jwk member. Open discrepancy 692 questions vct#integrity
+      for PID. No ETSI correction published.
     summary: General profile requirements for EAA and PID.
     relevance_for_eudi: Foundation profile spec for all EAA/PID issuance.
     arf_essential_for:
@@ -1986,15 +2036,15 @@ flat_documents:
         version: RFC 9901
         source: https://eudi.dev/latest/technical-specifications/
   - id: SD-JWT-VC
-    name: SD-JWT-based Verifiable Digital Credentials (SD-JWT VC) — draft 27
-    url: https://datatracker.ietf.org/doc/html/draft-ietf-oauth-sd-jwt-vc-27
+    name: SD-JWT-based Verifiable Digital Credentials (SD-JWT VC) — draft 28
+    url: https://datatracker.ietf.org/doc/html/draft-ietf-oauth-sd-jwt-vc-28
     type: ietf_spec
     layer: credential_format
     status: draft
-    status_date: "2026-11-16"
+    status_date: "2026-11-30"
     status_note:
-      Draft 27 was posted on 16 November 2026 and the remaining DISCUSS ballot was cleared on 17 November.
-      The document remains in IESG Evaluation (AD Followup), not an RFC. Commission interim guidance cites
+      Draft 28 is dated 30 November 2026 and the Datatracker shows the document in the RFC Editor queue,
+      awaiting reference checking and formatting. It is not yet an RFC. Commission interim guidance cited
       draft 27 for type matching; HAIP 1.0 and ARF still pin draft-13 and the FCAF draft still pins draft-16.
     summary:
       IETF OAuth WG Internet-Draft defining SD-JWT-based Verifiable Digital Credentials (type metadata, issuer key resolution,
