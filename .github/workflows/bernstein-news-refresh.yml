@@ -1,0 +1,153 @@
+name: Bernstein Atlas News Refresh
+
+on:
+  schedule:
+    - cron: "0 6 * * 1,4"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Open a draft review PR if there are material changes
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bernstein-news-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      candidate: ${{ steps.patch.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm install -g @anthropic-ai/claude-code
+
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+
+      - name: Run Bernstein source review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BERNSTEIN_BUDGET: "5.00"
+        run: |
+          mkdir -m 700 .sdd
+          uvx --python 3.12 --from bernstein==4.0.3 bernstein trust --granted-by github-actions
+          uvx --python 3.12 --from bernstein==4.0.3 bernstein workflow run ./.bernstein/workflows/atlas-news-refresh.yaml
+
+      - name: Check review scope
+        run: |
+          report=docs/atlas-source-review.md
+          if [ ! -f "$report" ] || [ ! -s "$report" ] || [ -L "$report" ]; then
+            echo "::error::Bernstein did not produce a nonempty source review."
+            exit 1
+          fi
+          git add -A
+          if git diff --cached --raw | grep -Eq '^:[0-9]{6} (120000|160000) '; then
+            echo "::error::Review output contains a symlink or submodule."
+            exit 1
+          fi
+          if git diff --cached --quiet -- "$report"; then
+            echo "::error::Source review is not fresh."
+            exit 1
+          fi
+          if ! git diff --cached --quiet -- . \
+            ":(exclude,literal)$report" ':(exclude,literal)data/eudi-documents-map.yaml' \
+            ':(exclude,literal)README.md' ':(exclude,glob)src/assets/news/*.svg'; then
+            echo "::error::Files outside the review scope were changed."
+            exit 1
+          fi
+          if git diff --cached --quiet -- data/eudi-documents-map.yaml; then
+            if ! git diff --cached --quiet -- . ":(exclude,literal)$report"; then
+              echo "::error::Editorial assets changed without a document-map update."
+              exit 1
+            fi
+            echo "Review contains no changes to site content."
+          else
+            echo "Review contains a publication candidate."
+          fi
+
+      - name: Format, validate, and build
+        run: |
+          npx prettier --write docs/atlas-source-review.md data/eudi-documents-map.yaml README.md
+          npx prettier --check .
+          npm test
+          npm run build
+
+      - name: Save verified news patch
+        id: patch
+        run: |
+          if git diff --quiet HEAD -- data/eudi-documents-map.yaml; then
+            echo "No news patch: source review only."
+            exit 0
+          fi
+          git diff --binary HEAD -- README.md docs/atlas-source-review.md \
+            data/eudi-documents-map.yaml ':(glob)src/assets/news/*.svg' > "$RUNNER_TEMP/atlas-review.patch"
+          echo "candidate=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.patch.outputs.candidate == 'true'
+        with:
+          name: atlas-review
+          path: ${{ runner.temp }}/atlas-review.patch
+          if-no-files-found: error
+
+  review-pr:
+    needs: refresh
+    if: >-
+      needs.refresh.outputs.candidate == 'true' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'schedule' || inputs.publish)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: atlas-review
+          path: ${{ runner.temp }}
+
+      - name: Open draft review pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          existing=$(gh pr list --base "$BASE_BRANCH" --state open --limit 100 \
+            --json headRefName --jq 'any(.[]; .headRefName | startswith("chore/atlas-news-refresh-"))')
+          if [ "$existing" = true ]; then
+            echo "An Atlas news review is already open; leaving it untouched."
+            exit 0
+          fi
+          if [ "$(git ls-remote origin "refs/heads/$BASE_BRANCH" | cut -f1)" != "$GITHUB_SHA" ]; then
+            echo "Default branch moved during the review; not opening a stale candidate."
+            exit 0
+          fi
+          branch="chore/atlas-news-refresh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git switch -c "$branch"
+          git apply --index "$RUNNER_TEMP/atlas-review.patch"
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'chore(news): refresh atlas sources and briefing' \
+            -m $'reason:\nKeep the Atlas current with reviewed primary-source findings.' \
+            -m $'prompt:\nRun the Atlas source review and prepare news when warranted.'
+          git push origin "HEAD:refs/heads/$branch"
+          gh pr create --draft --base "$BASE_BRANCH" --head "$branch" \
+            --title 'chore(news): review Atlas source refresh' \
+            --body "Review the primary-source notes in \`docs/atlas-source-review.md\`. [Validation run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). Nothing is published until merge."

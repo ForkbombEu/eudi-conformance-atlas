@@ -8,7 +8,7 @@ import yaml from "js-yaml";
 
 const workflow = yaml.load(
   fs.readFileSync(
-    new URL("../.github/workflows/bernstein-pr-smoke.yml", import.meta.url),
+    new URL("../.github/workflows/bernstein-news-refresh.yml", import.meta.url),
     "utf8",
   ),
 );
@@ -17,9 +17,21 @@ test("review gate accepts scoped review output and rejects unrelated edits", () 
   const { run } = workflow.jobs.refresh.steps.find(
     (step) => step.name === "Check review scope",
   );
-  const cwd = fs.mkdtempSync(path.join(tmpdir(), "atlas-review-gate-"));
+  const { run: savePatch } = workflow.jobs.refresh.steps.find(
+    (step) => step.name === "Save verified news patch",
+  );
+  const tmp = fs.mkdtempSync(path.join(tmpdir(), "atlas-review-gate-"));
+  const cwd = path.join(tmp, "review");
+  fs.mkdirSync(cwd);
   const git = (...args) => execFileSync("git", args, { cwd });
   const check = () => spawnSync("bash", ["-e", "-c", run], { cwd });
+  const patch = path.join(tmp, "atlas-review.patch");
+  const output = path.join(tmp, "output");
+  const save = () =>
+    execFileSync("bash", ["-e", "-c", savePatch], {
+      cwd,
+      env: { ...process.env, RUNNER_TEMP: tmp, GITHUB_OUTPUT: output },
+    });
   const write = (file, body) => {
     fs.mkdirSync(path.join(cwd, path.dirname(file)), { recursive: true });
     fs.writeFileSync(path.join(cwd, file), body);
@@ -42,10 +54,28 @@ test("review gate accepts scoped review output and rejects unrelated edits", () 
     assert.equal(check().status, 1, "Missing report must fail");
     write("docs/atlas-source-review.md", "Reviewed official sources.\n");
     assert.match(check().stdout.toString(), /no changes to site content/);
+    save();
+    assert.equal(
+      fs.existsSync(patch),
+      false,
+      "Report-only review must not publish",
+    );
     write("README.md", "Editorial update\n");
     assert.equal(check().status, 1, "Editorial changes without news must fail");
     write("data/eudi-documents-map.yaml", "changelog: []\n");
     assert.match(check().stdout.toString(), /contains a publication candidate/);
+    save();
+    assert.equal(fs.readFileSync(output, "utf8"), "candidate=true\n");
+    const delivery = path.join(tmp, "delivery");
+    git("clone", "--quiet", "--no-hardlinks", cwd, delivery);
+    execFileSync("git", ["apply", "--index", patch], { cwd: delivery });
+    assert.equal(
+      fs.readFileSync(
+        path.join(delivery, "data/eudi-documents-map.yaml"),
+        "utf8",
+      ),
+      "changelog: []\n",
+    );
     fs.mkdirSync(path.join(cwd, "src/assets/news"), { recursive: true });
     const illustration = path.join(cwd, "src/assets/news/unsafe.svg");
     fs.symlinkSync("external", illustration);
@@ -54,6 +84,6 @@ test("review gate accepts scoped review output and rejects unrelated edits", () 
     write("scripts/unrelated.mjs", "export {};\n");
     assert.equal(check().status, 1, "Unrelated changes must fail");
   } finally {
-    fs.rmSync(cwd, { recursive: true, force: true });
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
