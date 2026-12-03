@@ -56,49 +56,45 @@ jobs:
       - name: Check committed review
         run: |
           report=docs/atlas-source-review.md
-          if [ ! -f "$report" ] || [ ! -s "$report" ] || [ -L "$report" ]; then
-            echo "::error::Missing, empty, or symlinked source review after Bernstein."
+          candidate=$(git rev-parse HEAD)
+          if git diff --quiet "$GITHUB_SHA" "$candidate" -- "$report"; then
+            candidate=
+            for sha in $(git for-each-ref --format='%(objectname)' refs/heads/agent/); do
+              git merge-base --is-ancestor HEAD "$sha" || continue
+              git diff --quiet "$GITHUB_SHA" "$sha" -- "$report" && continue
+              if [ -n "$candidate" ]; then
+                echo "::error::Multiple agent commits contain a fresh source review."
+                exit 1
+              fi
+              candidate=$sha
+            done
+          fi
+          if [ -z "$candidate" ] || [ "$(git ls-tree "$candidate" -- "$report" | cut -d' ' -f1)" != 100644 ] ||
+            [ "$(git cat-file -s "$candidate:$report")" -eq 0 ]; then
+            echo "::error::No committed, nonempty source review from this run."
             exit 1
           fi
+          git merge-base --is-ancestor "$GITHUB_SHA" "$candidate"
           if [ -n "$(git status --porcelain)" ]; then
             echo "::error::Bernstein left uncommitted changes."
             exit 1
           fi
-          if git diff --quiet "$GITHUB_SHA" HEAD -- "$report"; then
-            echo "::error::Bernstein did not land a fresh source review."
-            exit 1
-          fi
-          if ! git diff --quiet "$GITHUB_SHA" HEAD -- . \
+          if ! git diff --quiet "$GITHUB_SHA" "$candidate" -- . \
             ":(exclude,literal)$report" ':(exclude,literal)data/eudi-documents-map.yaml' \
             ':(exclude,literal)README.md' ':(exclude,glob)src/assets/news/*.svg'; then
             echo "::error::Bernstein committed files outside the review scope."
             exit 1
           fi
-          if git diff --quiet "$GITHUB_SHA" HEAD -- data/eudi-documents-map.yaml; then
-            if ! git diff --quiet "$GITHUB_SHA" HEAD -- . ":(exclude,literal)$report"; then
+          if git diff --quiet "$GITHUB_SHA" "$candidate" -- data/eudi-documents-map.yaml; then
+            if ! git diff --quiet "$GITHUB_SHA" "$candidate" -- . ":(exclude,literal)$report"; then
               echo "::error::Editorial assets changed without a document-map update."
               exit 1
             fi
-            echo "Review landed without changes to site content."
+            echo "Review contains no changes to site content."
           else
-            echo "Review and publication candidate landed."
+            echo "Review contains a publication candidate."
           fi
-
-      - name: Diagnose review handoff
-        if: failure() && steps.bernstein.outcome == 'success'
-        run: |
-          report=docs/atlas-source-review.md
-          if git cat-file -e "HEAD:$report" 2>/dev/null; then
-            echo "Review exists in checked-out commit."
-          fi
-          git for-each-ref --format='%(objectname)' refs/heads/agent refs/heads/salvage |
-            while read -r sha; do
-              if git cat-file -e "$sha:$report" 2>/dev/null; then
-                echo "Review exists on an agent or salvage branch."
-              fi
-            done
-          grep -Eo 'merge_preflight|Merged worktree branch|Merge failed|Refusing to merge agent work|decision=held|quality gate failed|keeping merged work|no commits|uncommitted_changes_at_complete|already_committed' \
-            .sdd/runtime/orchestrator-debug.log 2>/dev/null | sort | uniq -c || true
+          git merge --ff-only "$candidate" >/dev/null
 
       - name: Verify formatting, validators, feed, and production build
         run: |

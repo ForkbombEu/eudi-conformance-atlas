@@ -166,15 +166,25 @@ test("smoke gate requires a committed review and rejects unrelated edits", () =>
     };
 
     assert.equal(check().status, 1, "Missing report must fail");
+    const baseBranch = git("branch", "--show-current").trim();
+    git("switch", "--quiet", "-c", "salvage/example");
     add("docs/atlas-source-review.md", "Reviewed official sources.\n");
-    assert.match(check().stdout.toString(), /without changes to site content/);
+    const review = git("rev-parse", "HEAD").trim();
+    git("switch", "--quiet", baseBranch);
+    assert.equal(check().status, 1, "Salvaged work must not land");
+    git("branch", "agent/example", review);
+    git("branch", "agent/ambiguous", review);
+    assert.match(check().stdout.toString(), /Multiple agent commits/);
+    git("branch", "-m", "agent/ambiguous", "salvage/ambiguous");
+    assert.match(check().stdout.toString(), /no changes to site content/);
+    assert.equal(git("rev-parse", "HEAD").trim(), review);
     fs.writeFileSync(path.join(cwd, "uncommitted"), "not landed\n");
     assert.match(check().stdout.toString(), /left uncommitted changes/);
     fs.unlinkSync(path.join(cwd, "uncommitted"));
     add("README.md", "Editorial update\n");
     assert.match(check().stdout.toString(), /without a document-map update/);
     add("data/eudi-documents-map.yaml", "changelog: []\n");
-    assert.match(check().stdout.toString(), /publication candidate landed/);
+    assert.match(check().stdout.toString(), /contains a publication candidate/);
     add("scripts/unrelated.mjs", "export {};\n");
     assert.equal(check().status, 1, "Unrelated committed changes must fail");
   } finally {
