@@ -98,6 +98,10 @@ for (const [origin, prefix] of [
         "The archive leads with the newest briefing",
       );
       assert.ok(archive.includes(`href="${latestPath}">Read more</a>`));
+      assert.match(archive, /AI-generated briefing/);
+      assert.match(archive, /mailto:puria@forkbomb\.eu">Puria Nafisi Azizi/);
+      assert.match(feed, /<name>Puria Nafisi Azizi<\/name>/);
+      assert.match(feed, /<p>AI-generated briefing<\/p>/);
       const archiveImages = [
         ...archive.matchAll(/<img [^>]*src="([^"]*\/assets\/news\/[^"]+)"/g),
       ];

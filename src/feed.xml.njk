@@ -2,7 +2,7 @@
 permalink: /feed.xml
 eleventyExcludeFromCollections: true
 ---
-{% from "components/news-body.njk" import newsBody -%}
+{% from "components/news-body.njk" import newsBody, newsByline -%}
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <title>EUDI Atlas — wallet ecosystem briefing</title>
@@ -21,11 +21,16 @@ eleventyExcludeFromCollections: true
     <title>{{ release.title | xml | safe }}</title>
     <id>tag:eudi-conformance-atlas,{{ release.date }}:rulebook</id>
     <updated>{{ release.date | atomDate }}</updated>
+    <author>
+      <name>{% if release.ai_generated %}EUDI Atlas{% else %}Puria Nafisi Azizi{% endif %}</name>
+      {% if not release.ai_generated %}<email>puria@forkbomb.eu</email>{% endif %}
+    </author>
     <link rel="alternate" type="text/html" href="{{ site.url | xml }}{{ ('/news/' + release.slug + '/') | url }}"/>
     <link rel="enclosure" type="image/png" href="{{ site.url | xml }}{{ '/assets/og-cover.png' | url }}"/>
     <summary>{{ release.summary | xml | safe }}</summary>
     <content type="html"><![CDATA[
 <p><a href="{{ site.url | xml }}{{ ('/news/' + release.slug + '/') | url }}"><img src="{{ site.url | xml }}{{ '/assets/og-cover.png' | url }}" alt="EUDI Trust &amp; Conformance Atlas — the open EUDI Wallet reference" width="100%"></a></p>
+{% if release.ai_generated %}<p>{{ newsByline(release) }}</p>{% endif %}
 {{ newsBody(release, documents, site) }}
 ]]></content>
   </entry>

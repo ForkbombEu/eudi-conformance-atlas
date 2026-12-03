@@ -6,6 +6,7 @@ description:
 changelog:
   - date: "2026-12-03"
     slug: key-binding-and-type-metadata
+    ai_generated: true
     topic: Credential security
     image: /assets/news/key-binding-and-type-metadata.svg
     title: Commission reads EUDI key binding as a plain JWK while PID type metadata stays open

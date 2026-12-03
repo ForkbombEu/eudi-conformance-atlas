@@ -420,6 +420,7 @@ Every public data refresh with material news MUST update the changelog. An opera
 - `date` MUST be the review date as a quoted `"YYYY-MM-DD"` string;
 - `title` MUST be a specific journalistic headline about the development, not "Rulebook update", a date or a count of standards;
 - `topic` MUST name the main subject of the briefing in a short reader-facing phrase, not the review process or the title repeated;
+- Set `ai_generated: true` for AI-generated briefings so public listings, articles and Atom disclose their origin. The maintainer-approved personal byline for human briefings is separate from attribution of external sources in story copy;
 - `slug` MUST be unique, lowercase and hyphen-separated. It determines the permanent `/news/<slug>/` URL and MUST NOT change after publication, even when a headline is corrected. The homepage features the latest story and three previous headlines; `/news/` lists the full archive;
 - `image` MUST point to an existing local topic illustration under `/assets/news/`. Use a text-free editorial illustration, with the headline and caption kept as page text. Illustrate only the lead on the homepage and in `/news/`; keep older briefings text-only. Clearly separate these sections; keep previews short without truncating the full article or feed;
 - `summary` MUST be a short, factual news lead explaining why the development matters to implementers, not a catalogue inventory;

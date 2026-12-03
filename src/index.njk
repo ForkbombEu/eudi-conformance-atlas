@@ -84,7 +84,8 @@ description: A community-maintained map of EUDI Wallet law, implementing acts, A
       <div class="news-home-grid">
         <article class="news-feature">
           <h3><a href="{{ ('/news/' + latest.slug + '/') | url }}">{{ latest.title }}</a></h3>
-          <p class="news-date"><strong>{{ latest.topic }}</strong> · By {{ site.org }} · <time datetime="{{ latest.date }}">{{ latest.date | statusDate }}</time></p>
+          {% from "components/news-body.njk" import newsByline %}
+          <p class="news-date"><strong>{{ latest.topic }}</strong> · {{ newsByline(latest) }} · <time datetime="{{ latest.date }}">{{ latest.date | statusDate }}</time></p>
           <div class="news-feature-story">
             <div>
               <p>{{ latest.summary }}</p>

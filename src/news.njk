@@ -5,6 +5,7 @@ description: Briefings on the developments shaping digital wallets, why they mat
 permalink: /news/
 ---
 {% from "components/breadcrumbs.njk" import breadcrumbs %}
+{% from "components/news-body.njk" import newsByline %}
 <div class="page-content news-page">
   <div class="container news-desk">
     {{ breadcrumbs([{label:"Home", url:"/"}, {label:"News", url:"/news/"}]) }}
@@ -22,7 +23,7 @@ permalink: /news/
       <div class="news-lead-content">
         <div>
           <h2 id="latest-briefing-title"><a href="{{ ('/news/' + lead.slug + '/') | url }}">{{ lead.title }}</a></h2>
-          <p class="news-date"><strong>{{ lead.topic }}</strong> · By {{ site.org }} · <time datetime="{{ lead.date }}">{{ lead.date | statusDate }}</time></p>
+          <p class="news-date"><strong>{{ lead.topic }}</strong> · {{ newsByline(lead) }} · <time datetime="{{ lead.date }}">{{ lead.date | statusDate }}</time></p>
           <p class="news-deck">{{ lead.summary }}</p>
           <a class="btn btn-primary btn-lg news-read-more" href="{{ ('/news/' + lead.slug + '/') | url }}">Read more</a>
         </div>
@@ -38,7 +39,7 @@ permalink: /news/
         {% if loop.index0 > 0 and loop.index0 < 3 %}
         <article>
           <h3><a href="{{ ('/news/' + release.slug + '/') | url }}">{{ release.title }}</a></h3>
-          <p class="news-date"><strong>{{ release.topic }}</strong> · By {{ site.org }} · <time datetime="{{ release.date }}">{{ release.date | statusDate }}</time></p>
+          <p class="news-date"><strong>{{ release.topic }}</strong> · {{ newsByline(release) }} · <time datetime="{{ release.date }}">{{ release.date | statusDate }}</time></p>
           <p class="news-preview">{{ release.summary }}</p>
         </article>
         {% endif %}
@@ -54,7 +55,7 @@ permalink: /news/
         {% if loop.index0 > 2 %}
         <article>
           <h3><a href="{{ ('/news/' + release.slug + '/') | url }}">{{ release.title }}</a></h3>
-          <p class="news-date"><strong>{{ release.topic }}</strong> · By {{ site.org }} · <time datetime="{{ release.date }}">{{ release.date | statusDate }}</time></p>
+          <p class="news-date"><strong>{{ release.topic }}</strong> · {{ newsByline(release) }} · <time datetime="{{ release.date }}">{{ release.date | statusDate }}</time></p>
           <p class="news-preview">{{ release.summary }}</p>
         </article>
         {% endif %}

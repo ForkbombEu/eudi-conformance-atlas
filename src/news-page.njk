@@ -11,14 +11,14 @@ eleventyComputed:
   description: "{{ release.summary }}"
 ---
 {% from "components/breadcrumbs.njk" import breadcrumbs %}
-{% from "components/news-body.njk" import newsBody %}
+{% from "components/news-body.njk" import newsBody, newsByline %}
 <div class="page-content">
   <div class="container">
     {{ breadcrumbs([{label:"Home", url:"/"}, {label:"News", url:"/news/"}, {label:release.title, url:"/news/" + release.slug + "/"}]) }}
     <article class="news-article">
       <header>
         <h1>{{ release.title }}</h1>
-        <p class="news-date"><time datetime="{{ release.date }}">{{ release.date | statusDate }}</time> · ForkBomb BV / Credimi</p>
+        <p class="news-date"><time datetime="{{ release.date }}">{{ release.date | statusDate }}</time> · {{ newsByline(release) }}{% if not release.ai_generated %}, CTO of Forkbomb BV{% endif %}</p>
         <img class="news-cover" src="{{ '/assets/og-cover.png' | url }}" alt="EUDI Trust &amp; Conformance Atlas — the open EUDI Wallet reference" width="1280" height="640">
       </header>
       <div class="news-body prose">{{ newsBody(release, documents, site) }}</div>

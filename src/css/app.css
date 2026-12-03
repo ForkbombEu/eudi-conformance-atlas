@@ -2623,6 +2623,9 @@ a.grouped-id:hover {
   margin-block: var(--space-3) var(--space-4);
   color: var(--brand-secondary);
 }
+.news-feature .news-date a {
+  color: inherit;
+}
 .news-feature-story {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
