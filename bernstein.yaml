@@ -1,6 +1,7 @@
 # Bernstein project configuration for EUDI Trust & Conformance Atlas
 # Used by `bernstein run plans/atlas-news-refresh.yaml` locally and in GitHub Actions.
 
+goal: Review EUDI Wallet sources and prepare a verified Atlas news briefing.
 cli: claude
 max_agents: 2
 
