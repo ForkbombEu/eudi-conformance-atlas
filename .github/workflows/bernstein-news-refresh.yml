@@ -51,7 +51,7 @@ jobs:
 
       - name: Check review scope
         run: |
-          report=docs/atlas-source-review.md
+          report=.sdd/atlas-source-review.md
           if [ ! -f "$report" ] || [ ! -s "$report" ] || [ -L "$report" ]; then
             echo "::error::Bernstein did not produce a nonempty source review."
             exit 1
@@ -61,18 +61,19 @@ jobs:
             echo "::error::Review output contains a symlink or submodule."
             exit 1
           fi
-          if git diff --cached --quiet -- "$report"; then
-            echo "::error::Source review is not fresh."
+          if git diff --cached --unified=0 -- README.md data/eudi-documents-map.yaml ':(glob)src/assets/news/*.svg' |
+            grep -Ei '^\+.*(atlas-source-review\.md|coverage was partial)' >/dev/null; then
+            echo "::error::Public copy refers to internal review operations."
             exit 1
           fi
           if ! git diff --cached --quiet -- . \
-            ":(exclude,literal)$report" ':(exclude,literal)data/eudi-documents-map.yaml' \
+            ':(exclude,literal)data/eudi-documents-map.yaml' \
             ':(exclude,literal)README.md' ':(exclude,glob)src/assets/news/*.svg'; then
             echo "::error::Files outside the review scope were changed."
             exit 1
           fi
           if git diff --cached --quiet -- data/eudi-documents-map.yaml; then
-            if ! git diff --cached --quiet -- . ":(exclude,literal)$report"; then
+            if ! git diff --cached --quiet -- .; then
               echo "::error::Editorial assets changed without a document-map update."
               exit 1
             fi
@@ -83,7 +84,7 @@ jobs:
 
       - name: Format, validate, and build
         run: |
-          npx prettier --write docs/atlas-source-review.md data/eudi-documents-map.yaml README.md
+          npx prettier --write data/eudi-documents-map.yaml README.md
           npx prettier --check .
           npm test
           npm run build
@@ -95,7 +96,7 @@ jobs:
             echo "No news patch: source review only."
             exit 0
           fi
-          git diff --binary HEAD -- README.md docs/atlas-source-review.md \
+          git diff --binary HEAD -- README.md \
             data/eudi-documents-map.yaml ':(glob)src/assets/news/*.svg' > "$RUNNER_TEMP/atlas-review.patch"
           echo "candidate=true" >> "$GITHUB_OUTPUT"
 
@@ -150,4 +151,4 @@ jobs:
           git push origin "HEAD:refs/heads/$branch"
           gh pr create --draft --base "$BASE_BRANCH" --head "$branch" \
             --title 'chore(news): review Atlas source refresh' \
-            --body "Review the primary-source notes in \`docs/atlas-source-review.md\`. [Validation run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). Nothing is published until merge."
+            --body "Review the briefing and its linked primary sources. [Validation run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). Nothing is published until merge."

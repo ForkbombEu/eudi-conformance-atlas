@@ -2,6 +2,7 @@
 _site/
 node_modules/
 package-lock.json
+/.sdd/
 /runs/
 
 # Byte-pinned inputs: hashes are checked by tests, never reformat

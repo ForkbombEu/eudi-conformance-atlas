@@ -38,6 +38,7 @@ test("review gate accepts scoped review output and rejects unrelated edits", () 
   };
   try {
     git("init", "--quiet");
+    write(".git/info/exclude", "/.sdd/\n");
     git(
       "-c",
       "user.name=Atlas test",
@@ -52,7 +53,7 @@ test("review gate accepts scoped review output and rejects unrelated edits", () 
       "baseline",
     );
     assert.equal(check().status, 1, "Missing report must fail");
-    write("docs/atlas-source-review.md", "Reviewed official sources.\n");
+    write(".sdd/atlas-source-review.md", "Runner-only coverage notes.\n");
     assert.match(check().stdout.toString(), /no changes to site content/);
     save();
     assert.equal(
@@ -63,6 +64,17 @@ test("review gate accepts scoped review output and rejects unrelated edits", () 
     write("README.md", "Editorial update\n");
     assert.equal(check().status, 1, "Editorial changes without news must fail");
     write("data/eudi-documents-map.yaml", "changelog: []\n");
+    write("README.md", "See `.sdd/atlas-source-review.md` for details.\n");
+    assert.match(
+      check().stdout.toString(),
+      /refers to internal review operations/,
+    );
+    write("README.md", "Coverage was partial.\n");
+    assert.match(
+      check().stdout.toString(),
+      /refers to internal review operations/,
+    );
+    write("README.md", "This is interim guidance, not an ETSI correction.\n");
     assert.match(check().stdout.toString(), /contains a publication candidate/);
     save();
     assert.equal(fs.readFileSync(output, "utf8"), "candidate=true\n");
@@ -75,6 +87,10 @@ test("review gate accepts scoped review output and rejects unrelated edits", () 
         "utf8",
       ),
       "changelog: []\n",
+    );
+    assert.doesNotMatch(
+      fs.readFileSync(patch, "utf8"),
+      /atlas-source-review|Runner-only/,
     );
     fs.mkdirSync(path.join(cwd, "src/assets/news"), { recursive: true });
     const illustration = path.join(cwd, "src/assets/news/unsafe.svg");
