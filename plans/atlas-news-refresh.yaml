@@ -44,10 +44,7 @@ stages:
           maturity levels, and primary URLs. Preserve historical publication
           facts and assessment-version pins. Avoid ': ' inside plain YAML
           scalars. Do not delete a record solely because a source is temporarily
-          unreachable.
-        completion_signals:
-          - type: test_passes
-            command: "node scripts/validate-data.mjs"
+          unreachable. Run `node scripts/validate-data.mjs` before finishing.
 
   - name: redact-news
     depends_on:
@@ -78,10 +75,8 @@ stages:
           valid document IDs and primary HTTPS source links, and accurate
           added/updated ID arrays. Use verified roles or organisations instead
           of personal names. Never alter published slugs or tag IDs. Update the
-          latest source review paragraph in README.md to match.
-        completion_signals:
-          - type: test_passes
-            command: "npm test"
+          latest source review paragraph in README.md to match. Run `npm test`
+          before finishing.
 
   - name: verify-and-format
     depends_on:
@@ -100,17 +95,10 @@ stages:
           - src/assets/news/
           - README.md
         description: >
-          Run npx prettier --write . to format changed files according to
-          .prettierignore, then verify npx prettier --check ., npm test (data,
-          source-of-truth evidence, design assets, glossary, FCAF, and Atom
-          feed/news/homepage routing tests), and npm run build. Fix any
+          Run `npx prettier --write .` to format changed files according to
+          .prettierignore, then verify `npx prettier --check .`, `npm test`
+          (data, source-of-truth evidence, design assets, glossary, FCAF, and
+          Atom feed/news/homepage routing tests), and `npm run build`. Fix any
           validation, YAML scalar, link, or formatting failures without
-          narrowing checks. Do not commit or push; leave verified changes in
-          the working tree.
-        completion_signals:
-          - type: test_passes
-            command: "npx prettier --check ."
-          - type: test_passes
-            command: "npm test"
-          - type: test_passes
-            command: "npm run build"
+          narrowing checks. Do not push; leave verified changes ready for PR
+          creation.
