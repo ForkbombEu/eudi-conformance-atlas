@@ -67,6 +67,12 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
 
+      - name: Report known Bernstein error signatures
+        if: failure() && steps.bernstein.outcome == 'failure'
+        run: |
+          pattern='authentication_error|invalid_api_key|invalid x-api-key|credit balance is too low|rate_limit_error|permission_error|billing_error|not logged in|not authenticated|API Error: (400|401|403|429|500|529)|command not found|No such file or directory|Permission denied|ModuleNotFoundError|Invalid seed configuration|not a git repository|worktree add failed|Author identity unknown|No commits|no commits|no changes|No changes'
+          grep -Erioh --include='*.log' --include='*.jsonl' "$pattern" .sdd 2>/dev/null | sort -fu || true
+
       - name: Verify formatting, validators, feed, and production build
         run: |
           npx prettier --check .
