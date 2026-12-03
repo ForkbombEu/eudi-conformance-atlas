@@ -168,6 +168,11 @@ test("smoke gate requires a committed review and rejects unrelated edits", () =>
     assert.equal(check().status, 1, "Missing report must fail");
     add("docs/atlas-source-review.md", "Reviewed official sources.\n");
     assert.match(check().stdout.toString(), /without changes to site content/);
+    fs.writeFileSync(path.join(cwd, "uncommitted"), "not landed\n");
+    assert.match(check().stdout.toString(), /left uncommitted changes/);
+    fs.unlinkSync(path.join(cwd, "uncommitted"));
+    add("README.md", "Editorial update\n");
+    assert.match(check().stdout.toString(), /without a document-map update/);
     add("data/eudi-documents-map.yaml", "changelog: []\n");
     assert.match(check().stdout.toString(), /publication candidate landed/);
     add("scripts/unrelated.mjs", "export {};\n");

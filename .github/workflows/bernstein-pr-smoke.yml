@@ -50,22 +50,35 @@ jobs:
         id: bernstein
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BERNSTEIN_LOCAL_ONLY: "1"
         run: uvx --python 3.12 --from bernstein==4.0.3 bernstein run plans/atlas-news-refresh.yaml --budget "$BERNSTEIN_BUDGET" --quiet
 
       - name: Check committed review
         run: |
           report=docs/atlas-source-review.md
-          test -f "$report" && test -s "$report" && test ! -L "$report" || exit 1
-          test -z "$(git status --porcelain)" || exit 1
+          if [ ! -f "$report" ] || [ ! -s "$report" ] || [ -L "$report" ]; then
+            echo "::error::Missing, empty, or symlinked source review after Bernstein."
+            exit 1
+          fi
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::Bernstein left uncommitted changes."
+            exit 1
+          fi
           if git diff --quiet "$GITHUB_SHA" HEAD -- "$report"; then
             echo "::error::Bernstein did not land a fresh source review."
             exit 1
           fi
-          git diff --exit-code "$GITHUB_SHA" HEAD -- . \
+          if ! git diff --quiet "$GITHUB_SHA" HEAD -- . \
             ":(exclude,literal)$report" ':(exclude,literal)data/eudi-documents-map.yaml' \
-            ':(exclude,literal)README.md' ':(exclude,glob)src/assets/news/*.svg' >/dev/null
+            ':(exclude,literal)README.md' ':(exclude,glob)src/assets/news/*.svg'; then
+            echo "::error::Bernstein committed files outside the review scope."
+            exit 1
+          fi
           if git diff --quiet "$GITHUB_SHA" HEAD -- data/eudi-documents-map.yaml; then
-            git diff --exit-code "$GITHUB_SHA" HEAD -- . ":(exclude,literal)$report" >/dev/null
+            if ! git diff --quiet "$GITHUB_SHA" HEAD -- . ":(exclude,literal)$report"; then
+              echo "::error::Editorial assets changed without a document-map update."
+              exit 1
+            fi
             echo "Review landed without changes to site content."
           else
             echo "Review and publication candidate landed."

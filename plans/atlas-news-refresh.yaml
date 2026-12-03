@@ -18,6 +18,9 @@ stages:
           - data/eudi-documents-map.yaml
           - docs/atlas-source-review.md
           - src/assets/news/
+        completion_signals:
+          - type: path_exists
+            path: docs/atlas-source-review.md
         description: >
           Read REFRESH_PROMPT.md. This GitHub Actions run owns the twice-weekly
           schedule, verification, and PR delivery. Perform the research and
