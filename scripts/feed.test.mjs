@@ -97,11 +97,13 @@ for (const [origin, prefix] of [
         latestPath,
         "The archive leads with the newest briefing",
       );
+      assert.ok(archive.includes(`href="${latestPath}">Read more</a>`));
       const archiveImages = [
         ...archive.matchAll(/<img [^>]*src="([^"]*\/assets\/news\/[^"]+)"/g),
       ];
       assert.equal(archiveImages.length, 1, "Only the lead is illustrated");
       assert.ok(archiveImages[0][1].startsWith(`${prefix}assets/news/`));
+      assert.ok(home.includes(`src="${archiveImages[0][1]}"`));
       assert.ok(
         existsSync(path.join(output, archiveImages[0][1].slice(prefix.length))),
       );

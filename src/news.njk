@@ -24,6 +24,7 @@ permalink: /news/
           <h2 id="latest-briefing-title"><a href="{{ ('/news/' + lead.slug + '/') | url }}">{{ lead.title }}</a></h2>
           <p class="news-date"><strong>{{ lead.topic }}</strong> · By {{ site.org }} · <time datetime="{{ lead.date }}">{{ lead.date | statusDate }}</time></p>
           <p class="news-deck">{{ lead.summary }}</p>
+          <a class="btn btn-primary btn-lg news-read-more" href="{{ ('/news/' + lead.slug + '/') | url }}">Read more</a>
         </div>
         <img class="news-cover" src="{{ lead.image | url }}" alt="" width="800" height="450">
       </div>

@@ -85,11 +85,11 @@ The site is built with Eleventy and Nunjucks. Its canonical data selection is ma
 
 ### Home
 
-Shows the rulebook stack, followed by the regulatory radar, the latest news story with its image and reading link, three previous headlines, status changes and role-based reading routes. **All news** opens the archive; **Subscribe via RSS** opens the feed.
+The regulatory radar is followed by **The wallet briefing**: an illustrated lead story with a reading link, alongside three previous headlines. **All news** opens the archive; **Subscribe via RSS** opens the feed. The rest of the homepage includes the rulebook stack, status changes and role-based reading routes.
 
 ### News
 
-Browse `/news/` like a newspaper front page: a dated, illustrated **Latest briefing**, followed by two “Also in focus” stories and the older text-only archive. Each story shows its topic, byline and date. Section rules separate stories; serif headlines stand apart from the sans-serif summaries. RSS readers’ **original article** links open the same story pages.
+Browse `/news/` like a newspaper front page: a dated, illustrated **Latest briefing** with a **Read more** link, followed by two “Also in focus” stories and the older text-only archive. Each story shows its topic, byline and date. Section rules separate stories; serif headlines stand apart from the sans-serif summaries. RSS readers’ **original article** links open the same story pages.
 
 ### Map
 

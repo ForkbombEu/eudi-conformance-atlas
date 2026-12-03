@@ -74,35 +74,41 @@ description: A community-maintained map of EUDI Wallet law, implementing acts, A
     {% if documents.latestRelease %}
     {% set latest = documents.latestRelease %}
     <section class="news-home" aria-labelledby="home-news-title">
-      <div class="section-header">
-        <h2 id="home-news-title">Latest from the Atlas</h2>
-        <a href="{{ '/news/' | url }}" class="see-all">All news</a>
-      </div>
-      <article class="news-feature">
-        <div>
+      <header class="news-home-header">
+        <h2 id="home-news-title">The wallet briefing</h2>
+        <nav aria-label="News">
+          <a href="{{ '/news/' | url }}">All news</a>
+          <a href="{{ '/feed.xml' | url }}">Subscribe via RSS</a>
+        </nav>
+      </header>
+      <div class="news-home-grid">
+        <article class="news-feature">
           <h3><a href="{{ ('/news/' + latest.slug + '/') | url }}">{{ latest.title }}</a></h3>
-          <p class="news-date"><time datetime="{{ latest.date }}">{{ latest.date | statusDate }}</time></p>
-          <p>{{ latest.summary }}</p>
-          <div class="viz-actions">
-            <a class="btn btn-primary btn-lg" href="{{ ('/news/' + latest.slug + '/') | url }}">Read the story</a>
-            <a class="btn btn-outline btn-lg" href="{{ '/feed.xml' | url }}">Subscribe via RSS</a>
+          <p class="news-date"><strong>{{ latest.topic }}</strong> · By {{ site.org }} · <time datetime="{{ latest.date }}">{{ latest.date | statusDate }}</time></p>
+          <div class="news-feature-story">
+            <div>
+              <p>{{ latest.summary }}</p>
+              <a class="btn btn-outline btn-lg news-read-more" href="{{ ('/news/' + latest.slug + '/') | url }}">Read the story</a>
+            </div>
+            <img class="news-cover" src="{{ latest.image | url }}" alt="" width="800" height="450" loading="lazy">
           </div>
+        </article>
+        {% if documents.changelog.length > 1 %}
+        <div class="news-previous">
+          <h3 id="home-previous-title">Previous briefings</h3>
+          <ol aria-labelledby="home-previous-title">
+            {% for release in documents.changelog %}
+            {% if loop.index0 > 0 and loop.index0 < 4 %}
+            <li>
+              <time datetime="{{ release.date }}">{{ release.date | statusDate }}</time>
+              <a href="{{ ('/news/' + release.slug + '/') | url }}">{{ release.title }}</a>
+            </li>
+            {% endif %}
+            {% endfor %}
+          </ol>
         </div>
-        <img class="news-cover" src="{{ '/assets/og-cover.png' | url }}" alt="EUDI Trust &amp; Conformance Atlas — the open EUDI Wallet reference" width="1280" height="640" loading="lazy">
-      </article>
-      {% if documents.changelog.length > 1 %}
-      <h3 class="detail-aside-title">Previous briefings</h3>
-      <ol class="news-list news-previous" aria-label="Previous briefings">
-        {% for release in documents.changelog %}
-        {% if loop.index0 > 0 and loop.index0 < 4 %}
-        <li>
-          <time datetime="{{ release.date }}">{{ release.date | statusDate }}</time>
-          <a href="{{ ('/news/' + release.slug + '/') | url }}">{{ release.title }}</a>
-        </li>
         {% endif %}
-        {% endfor %}
-      </ol>
-      {% endif %}
+      </div>
     </section>
     {% endif %}
 
