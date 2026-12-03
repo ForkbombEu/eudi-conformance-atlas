@@ -1,0 +1,74 @@
+name: Bernstein PR Smoke Test
+
+on:
+  push:
+    branches: [ci/bernstein-news-refresh]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bernstein-news-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BERNSTEIN_CLI: claude
+      BERNSTEIN_BUDGET: "5.00"
+      PR_BRANCH: chore/atlas-news-refresh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Prepare refresh branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "${PR_BRANCH}"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install project dependencies
+        run: npm ci
+
+      - name: Install selected agent CLI
+        run: |
+          case "${BERNSTEIN_CLI}" in
+            claude) npm install -g @anthropic-ai/claude-code ;;
+            codex)  npm install -g @openai/codex ;;
+            gemini) npm install -g @google/gemini-cli ;;
+            *)
+              echo "Unsupported CLI adapter: ${BERNSTEIN_CLI}" >&2
+              exit 1
+              ;;
+          esac
+
+      - name: Run Bernstein deterministic refresh plan
+        id: bernstein
+        uses: sipyourdrink-ltd/bernstein@9dfe6eaab1a9a28c2db521e206b097b9064ca88f # v4.0.3
+        with:
+          plan: plans/atlas-news-refresh.yaml
+          cli: ${{ env.BERNSTEIN_CLI }}
+          budget: ${{ env.BERNSTEIN_BUDGET }}
+          post-comment: "false"
+        env:
+          BERNSTEIN_SKIP_AUTO_COMMIT: "true"
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+
+      - name: Verify formatting, validators, feed, and production build
+        run: |
+          npx prettier --check .
+          npm test
+          npm run build

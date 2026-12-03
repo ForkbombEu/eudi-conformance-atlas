@@ -121,13 +121,12 @@ test("plans/atlas-news-refresh.yaml conforms to Bernstein plan schema and acycli
   for (const stage of stageNames) dfs(stage);
 });
 
-test("bernstein-news-refresh GitHub workflow runs twice weekly via plan and PR gate", () => {
-  const workflow = loadYaml(".github/workflows/bernstein-news-refresh.yml");
-  const crons = workflow.on?.schedule?.map((item) => item.cron) || [];
-  assert.ok(crons.includes("0 6 * * 1,4"), "Expected twice-weekly cron");
-  assert.ok(workflow.on?.workflow_dispatch, "Expected workflow_dispatch");
-  assert.equal(workflow.permissions?.contents, "write");
-  assert.equal(workflow.permissions?.["pull-requests"], "write");
+test("Bernstein PR smoke workflow cannot publish", () => {
+  const workflow = loadYaml(".github/workflows/bernstein-pr-smoke.yml");
+  assert.deepEqual(workflow.on, {
+    push: { branches: ["ci/bernstein-news-refresh"] },
+  });
+  assert.deepEqual(workflow.permissions, { contents: "read" });
 
   const steps = workflow.jobs?.refresh?.steps || [];
   const bernsteinStep = steps.find((step) =>
