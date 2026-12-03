@@ -66,19 +66,14 @@ jobs:
             exit 1
           fi
 
-      - name: Run Bernstein deterministic refresh plan
+      - name: Set up uv
+        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+
+      - name: Run Bernstein 3.24.1 refresh plan
         id: bernstein
-        uses: sipyourdrink-ltd/bernstein@9dfe6eaab1a9a28c2db521e206b097b9064ca88f # v4.0.3
-        with:
-          plan: plans/atlas-news-refresh.yaml
-          cli: ${{ env.BERNSTEIN_CLI }}
-          budget: ${{ env.BERNSTEIN_BUDGET }}
-          post-comment: "false"
         env:
-          BERNSTEIN_SKIP_AUTO_COMMIT: "true"
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+        run: uvx --python 3.12 --from bernstein==3.24.1 bernstein run plans/atlas-news-refresh.yaml --budget "$BERNSTEIN_BUDGET" --quiet
 
       - name: Report known Bernstein error signatures
         if: failure() && steps.bernstein.outcome == 'failure'

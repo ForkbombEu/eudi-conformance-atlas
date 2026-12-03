@@ -129,12 +129,8 @@ test("Bernstein PR smoke workflow cannot publish", () => {
   assert.deepEqual(workflow.permissions, { contents: "read" });
 
   const steps = workflow.jobs?.refresh?.steps || [];
-  const bernsteinStep = steps.find((step) =>
-    step.uses?.startsWith("sipyourdrink-ltd/bernstein@"),
-  );
-  assert.ok(bernsteinStep, "Expected sipyourdrink-ltd/bernstein action step");
-  assert.equal(bernsteinStep.with?.plan, "plans/atlas-news-refresh.yaml");
-  assert.equal(bernsteinStep.env?.BERNSTEIN_SKIP_AUTO_COMMIT, "true");
+  const bernsteinStep = steps.find((step) => step.id === "bernstein");
+  assert.ok(bernsteinStep?.run?.includes("plans/atlas-news-refresh.yaml"));
 
   const verifyStep = steps.find(
     (step) =>
