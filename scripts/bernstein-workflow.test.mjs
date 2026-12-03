@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -139,4 +141,38 @@ test("Bernstein PR smoke workflow cannot publish", () => {
       step.run.includes("npm run build"),
   );
   assert.ok(verifyStep, "Expected post-run npm test and npm run build gate");
+});
+
+test("smoke gate requires a committed review and rejects unrelated edits", () => {
+  const { jobs } = loadYaml(".github/workflows/bernstein-pr-smoke.yml");
+  const { run } = jobs.refresh.steps.find(
+    (step) => step.name === "Check committed review",
+  );
+  const cwd = fs.mkdtempSync(path.join(tmpdir(), "atlas-review-gate-"));
+  const git = (...args) => execFileSync("git", args, { cwd, encoding: "utf8" });
+  try {
+    git("init", "--quiet");
+    git("config", "user.name", "Atlas test");
+    git("config", "user.email", "atlas@example.test");
+    git("config", "commit.gpgsign", "false");
+    git("commit", "--quiet", "--allow-empty", "-m", "baseline");
+    const env = { ...process.env, GITHUB_SHA: git("rev-parse", "HEAD").trim() };
+    const check = () => spawnSync("bash", ["-e", "-c", run], { cwd, env });
+    const add = (file, body) => {
+      fs.mkdirSync(path.join(cwd, path.dirname(file)), { recursive: true });
+      fs.writeFileSync(path.join(cwd, file), body);
+      git("add", file);
+      git("commit", "--quiet", "-m", file);
+    };
+
+    assert.equal(check().status, 1, "Missing report must fail");
+    add("docs/atlas-source-review.md", "Reviewed official sources.\n");
+    assert.match(check().stdout.toString(), /without changes to site content/);
+    add("data/eudi-documents-map.yaml", "changelog: []\n");
+    assert.match(check().stdout.toString(), /publication candidate landed/);
+    add("scripts/unrelated.mjs", "export {};\n");
+    assert.equal(check().status, 1, "Unrelated committed changes must fail");
+  } finally {
+    fs.rmSync(cwd, { recursive: true, force: true });
+  }
 });

@@ -3,7 +3,7 @@
 
 goal: Review EUDI Wallet sources and prepare a verified Atlas news briefing.
 cli: claude
-max_agents: 2
+max_agents: 1
 
 constraints:
   - "Follow AGENTS.md, directives/ATLAS.md, and REFRESH_PROMPT.md strictly."
@@ -11,7 +11,7 @@ constraints:
   - "Do not use ': ' inside plain YAML scalars for summary, name, or status_note."
   - "Do not modify byte-pinned files under HITL/, src/css/style.css, src/assets/og-cover.png, or data/source-of-truth/."
   - "Run npx prettier --check ., npm test, and npm run build before finishing."
-  - "Never push directly to main; leave verified changes in the working tree for PR creation."
+  - "Commit only the review and any Atlas content changes in the task worktree. Never push or open a pull request."
 
 worktree_setup:
   symlink_dirs:

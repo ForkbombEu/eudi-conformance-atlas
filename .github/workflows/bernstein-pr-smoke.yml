@@ -16,7 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      BERNSTEIN_CLI: claude
       BERNSTEIN_BUDGET: "5.00"
       PR_BRANCH: chore/atlas-news-refresh
     steps:
@@ -42,44 +41,35 @@ jobs:
         run: npm ci
 
       - name: Install selected agent CLI
-        run: |
-          case "${BERNSTEIN_CLI}" in
-            claude) npm install -g @anthropic-ai/claude-code ;;
-            codex)  npm install -g @openai/codex ;;
-            gemini) npm install -g @google/gemini-cli ;;
-            *)
-              echo "Unsupported CLI adapter: ${BERNSTEIN_CLI}" >&2
-              exit 1
-              ;;
-          esac
-
-      - name: Verify Claude provider access
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "::error::ANTHROPIC_API_KEY is unavailable to this workflow."
-            exit 1
-          fi
-          if ! timeout 60s claude --print --model opus --tools "" --max-turns 1 "Reply with OK." >/dev/null 2>&1; then
-            echo "::error::Claude Opus could not complete a direct headless request; Bernstein was not started."
-            exit 1
-          fi
+        run: npm install -g @anthropic-ai/claude-code
 
       - name: Set up uv
         uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
 
-      - name: Run Bernstein 3.24.1 refresh plan
+      - name: Run Bernstein 4.0.3 refresh plan
         id: bernstein
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: uvx --python 3.12 --from bernstein==3.24.1 bernstein run plans/atlas-news-refresh.yaml --budget "$BERNSTEIN_BUDGET" --quiet
+        run: uvx --python 3.12 --from bernstein==4.0.3 bernstein run plans/atlas-news-refresh.yaml --budget "$BERNSTEIN_BUDGET" --quiet
 
-      - name: Report known Bernstein error signatures
-        if: failure() && steps.bernstein.outcome == 'failure'
+      - name: Check committed review
         run: |
-          pattern='authentication_error|invalid_api_key|invalid x-api-key|credit balance is too low|rate_limit_error|permission_error|billing_error|not logged in|not authenticated|API Error: (400|401|403|429|500|529)|command not found|No such file or directory|Permission denied|ModuleNotFoundError|Invalid seed configuration|not a git repository|worktree add failed|Author identity unknown|No commits|no commits|no changes|No changes'
-          grep -Erioh --include='*.log' --include='*.jsonl' "$pattern" .sdd 2>/dev/null | sort -fu || true
+          report=docs/atlas-source-review.md
+          test -f "$report" && test -s "$report" && test ! -L "$report" || exit 1
+          test -z "$(git status --porcelain)" || exit 1
+          if git diff --quiet "$GITHUB_SHA" HEAD -- "$report"; then
+            echo "::error::Bernstein did not land a fresh source review."
+            exit 1
+          fi
+          git diff --exit-code "$GITHUB_SHA" HEAD -- . \
+            ":(exclude,literal)$report" ':(exclude,literal)data/eudi-documents-map.yaml' \
+            ':(exclude,literal)README.md' ':(exclude,glob)src/assets/news/*.svg' >/dev/null
+          if git diff --quiet "$GITHUB_SHA" HEAD -- data/eudi-documents-map.yaml; then
+            git diff --exit-code "$GITHUB_SHA" HEAD -- . ":(exclude,literal)$report" >/dev/null
+            echo "Review landed without changes to site content."
+          else
+            echo "Review and publication candidate landed."
+          fi
 
       - name: Verify formatting, validators, feed, and production build
         run: |
