@@ -6,6 +6,7 @@ description:
 changelog:
   - date: "2026-12-03"
     slug: key-binding-and-type-metadata
+    topic: Credential security
     image: /assets/news/key-binding-and-type-metadata.svg
     title: Commission reads EUDI key binding as a plain JWK while PID type metadata stays open
     summary:
@@ -55,6 +56,7 @@ changelog:
       - W3C-DIGITAL-CREDENTIALS-API
   - date: "2026-11-25"
     slug: wallet-interop-errata
+    topic: Wallet interoperability
     image: /assets/news/wallet-interop-errata.svg
     title: Commission guidance clarifies how EUDI wallets match credentials
     summary:
@@ -149,6 +151,7 @@ changelog:
       - COM-2025-838
   - date: "2026-11-16"
     slug: credential-oidc-bridge
+    topic: Identity assurance
     image: /assets/news/credential-oidc-bridge.svg
     title: A proposed bridge brings wallet credentials closer to existing logins
     summary:
@@ -235,6 +238,7 @@ changelog:
       - OIDC4IDA-SCHEMA
   - date: "2026-10-29"
     slug: agents-without-wallet-custody
+    topic: AI and wallets
     image: /assets/news/agents-without-wallet-custody.svg
     title: AI agents can help with credentials without holding the keys
     summary:
@@ -260,6 +264,7 @@ changelog:
       - OPENID-FEDERATION-WALLET
   - date: "2026-10-29"
     slug: ewc-wallet-interoperability
+    topic: Wallet interoperability
     image: /assets/news/ewc-wallet-interoperability.svg
     title: From issuance to payments, EWC profiles connect the wallet journey
     summary:
@@ -294,6 +299,7 @@ changelog:
     updated: []
   - date: "2026-10-27"
     slug: driving-licences-and-age-assurance
+    topic: Digital credentials
     image: /assets/news/driving-licences-and-age-assurance.svg
     title: Driving licences and age assurance broaden the wallet agenda
     summary:
@@ -351,6 +357,7 @@ changelog:
       - ETSI-TS-119-475
   - date: "2026-10-21"
     slug: wallet-rules-and-version-pins
+    topic: Regulation and conformance
     image: /assets/news/wallet-rules-and-version-pins.svg
     title: Which wallet rules apply now, and which are still taking shape?
     summary:

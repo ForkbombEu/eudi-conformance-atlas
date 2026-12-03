@@ -91,6 +91,12 @@ for (const [origin, prefix] of [
       }
       const latestPath = new URL([...originals][0]).pathname;
       assert.ok(home.includes(`href="${latestPath}">Read the story</a>`));
+      const archiveLead = archive.match(/<h2[^>]*><a href="([^"]+)"/)?.[1];
+      assert.equal(
+        archiveLead,
+        latestPath,
+        "The archive leads with the newest briefing",
+      );
     } finally {
       rmSync(output, { recursive: true, force: true });
     }

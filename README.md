@@ -89,7 +89,7 @@ Shows the rulebook stack, followed by the regulatory radar, the latest news stor
 
 ### News
 
-Browse `/news/` as a two-column editorial front page — an illustrated lead story, two compact “Also in focus” briefings and a “More briefings” section. Short previews keep the archive scannable; each headline opens the full reporting. Each changelog entry's `image` points to its original topic illustration under `src/assets/news/`. RSS readers' **original article** links still open the same shareable story pages.
+Browse `/news/` like a newspaper front page: a dated **Latest briefing**, followed by two “Also in focus” stories and the older archive. Each story shows its topic, byline and date. Section rules separate stories; serif headlines stand apart from the sans-serif summaries. Illustrations stay with the full stories. RSS readers’ **original article** links open the same story pages.
 
 ### Map
 

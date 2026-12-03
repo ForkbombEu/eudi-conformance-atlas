@@ -202,7 +202,7 @@ for (const release of docsYaml.changelog || []) {
   ) {
     fail(`Changelog ${release.date} needs an existing local news illustration`);
   }
-  for (const field of ["title", "summary"]) {
+  for (const field of ["topic", "title", "summary"]) {
     if (typeof release[field] !== "string" || !release[field].trim()) {
       fail(`Changelog ${release.date} needs a non-empty ${field}`);
     }
