@@ -2662,6 +2662,15 @@ a.grouped-id:hover {
   border-block-start-width: 2px;
   border-block-start-color: var(--brand-primary);
 }
+.news-lead-content {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+.news-lead-content img {
+  max-width: 24rem;
+}
 .news-edition strong {
   color: var(--brand-primary);
   font-family: Georgia, serif;
@@ -2725,6 +2734,11 @@ a.grouped-id:hover {
   border-block-start: 1px solid
     color-mix(in srgb, currentColor 30%, transparent);
   padding-block-start: var(--space-3);
+}
+@media (max-width: 1000px) {
+  .news-lead-content {
+    grid-template-columns: 1fr;
+  }
 }
 @media (max-width: 768px) {
   .news-lead,

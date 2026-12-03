@@ -89,7 +89,7 @@ Shows the rulebook stack, followed by the regulatory radar, the latest news stor
 
 ### News
 
-Browse `/news/` like a newspaper front page: a dated **Latest briefing**, followed by two “Also in focus” stories and the older archive. Each story shows its topic, byline and date. Section rules separate stories; serif headlines stand apart from the sans-serif summaries. Illustrations stay with the full stories. RSS readers’ **original article** links open the same story pages.
+Browse `/news/` like a newspaper front page: a dated, illustrated **Latest briefing**, followed by two “Also in focus” stories and the older text-only archive. Each story shows its topic, byline and date. Section rules separate stories; serif headlines stand apart from the sans-serif summaries. RSS readers’ **original article** links open the same story pages.
 
 ### Map
 

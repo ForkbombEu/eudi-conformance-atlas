@@ -19,10 +19,13 @@ permalink: /news/
     {% set lead = documents.latestRelease %}
     <article class="news-lead" aria-labelledby="latest-briefing-title">
       <p class="news-edition"><strong>Latest briefing</strong></p>
-      <div>
-        <h2 id="latest-briefing-title"><a href="{{ ('/news/' + lead.slug + '/') | url }}">{{ lead.title }}</a></h2>
-        <p class="news-date"><strong>{{ lead.topic }}</strong> · By {{ site.org }} · <time datetime="{{ lead.date }}">{{ lead.date | statusDate }}</time></p>
-        <p class="news-deck">{{ lead.summary }}</p>
+      <div class="news-lead-content">
+        <div>
+          <h2 id="latest-briefing-title"><a href="{{ ('/news/' + lead.slug + '/') | url }}">{{ lead.title }}</a></h2>
+          <p class="news-date"><strong>{{ lead.topic }}</strong> · By {{ site.org }} · <time datetime="{{ lead.date }}">{{ lead.date | statusDate }}</time></p>
+          <p class="news-deck">{{ lead.summary }}</p>
+        </div>
+        <img class="news-cover" src="{{ lead.image | url }}" alt="" width="800" height="450">
       </div>
     </article>
     {% endif %}
