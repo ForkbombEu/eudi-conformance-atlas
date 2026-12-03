@@ -1,8 +1,6 @@
-# Fortnightly EUDI Atlas research and publication
+# EUDI Atlas research and publication
 
-Run this prompt in a coding-agent runner with live web access, a checkout of this repository, and permission to create a branch and pull request. Run every 14 days. The default publication path is reviewed PR, merge, then the existing Pages deployment; do not assume permission to push directly to the default branch.
-
-For GitHub Actions, schedule a Monday run in UTC and gate research until at least 14 days have elapsed since the last successful review. Do not use the 1st and 15th as a substitute for a fortnight. Reuse an existing bot-owned refresh PR rather than opening duplicates. The runner must supply authenticated model/tool access and the minimum repository permissions needed for branches and PRs; this prompt alone does not install a scheduler or provide those credentials.
+Run this prompt in a coding-agent runner with live web access and a checkout of this repository. GitHub Actions runs it on Mondays and Thursdays at 06:00 UTC. The publication path is a reviewed PR, then the existing Pages deployment; do not assume permission to push directly to the default branch.
 
 ## Mission
 
@@ -26,6 +24,7 @@ Follow the repository's agent instructions, `directives/ATLAS.md`, human-input r
 - Add only concrete, relevant documents; avoid duplicate records for existing specifications. Refresh existing records with verified status notes and source links. Do not delete or reclassify a source solely because it could not be fetched.
 - If material developments exist, prepend one new `changelog` briefing for this review. Supply all fields required by the current validator, including the review date, unique permanent slug, local topic illustration, headline, lead, story sections, document references, and accurate added/updated IDs. Never rewrite an older briefing to make it appear newly published.
 - Write journalism, not a commit log: lead with the most consequential development and why it matters. Use a specific headline, a short readable lead, and a few sections explaining what happened, who is involved, practical implications, limits and what readers should watch next. Link primary announcements or discussions through section source links and related Atlas documents. Avoid sensationalism, unsupported promises and an inventory of standard numbers.
+- Write for the public. Keep search coverage, fetch failures, internal review notes and paths out of the README, news, document summaries, and feed. Where uncertainty matters to readers, state what remains unconfirmed and why, with a primary source where available.
 - Do not name individual people in news copy, summaries or editorial status notes. Use a verified role or organisation, such as “an eKYC & IDA working-group participant” or “contributors from SUNET and the Siros Foundation”. Do not invent membership, authority, consensus or institutional endorsement. Keep primary-source links so readers can inspect provenance; retain personal names only where inseparable from official document identifiers or URLs.
 - End with invitations to consult the Atlas, subscribe via RSS and join Credimi. Keep the Credimi promotion visibly separate as “From the maintainers”; never imply that testing evidence is certification.
 - Use an honest topic-specific illustration in the existing visual language. Do not invent an implementation screenshot or use an unrelated image as evidence. Preserve accessible text and mobile readability.
@@ -39,4 +38,4 @@ Run the repository-defined formatter, lint and the narrow validation/regression 
 
 Update README documentation when required by repository rules. Remove temporary artifacts. Review the diff for unsupported claims, secrets, accidental churn and unnecessary code; report the required minimality review.
 
-Create a focused Conventional Commit and PR using the repository's required message format. In the PR, summarize the strongest developments, link evidence, distinguish additions from updated records, list inaccessible sources, and state exactly which checks ran. Do not push to the default branch or enable automatic merging without explicit authorization. Once approved and merged, the existing deployment publishes the article, homepage, archive and `/feed.xml`; claim public availability only after deployment and live verification succeed.
+Create a focused Conventional Commit and PR using the repository's required message format, unless the runner owns delivery. Summarize the strongest developments, link primary evidence, and state exactly which checks ran. Keep the operational report out of the public repository and its Actions artifacts. Do not push to the default branch or enable automatic merging without explicit authorization. Once approved and merged, the existing deployment publishes the article, homepage, archive and `/feed.xml`; claim public availability only after deployment and live verification succeed.
