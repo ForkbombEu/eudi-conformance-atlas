@@ -399,13 +399,24 @@ After each development task and before each commit, the README.md should be upda
 - CLI Examples (if applicable): a Table listing all the CLI functions, with one example per functionalities
 - API Examples (if applicable): a Table listing all the API functions, with one curl example per API
 
+## Public editorial guidelines
+
+Atlas news is written for external readers who have not followed the maintainers' work. This rule applies to articles, homepage and archive summaries, Atom entries, illustrations and captions, document status notes, and the public README. It applies to human and automated contributions.
+
+- **Include** verified, publicly attributable developments and their consequences. Explain what changed, who is affected, and what readers should check next. Link to the public primary source. Explain unfamiliar terms when readers need them.
+- **Do not publish** material that depends on maintainer context: review progress, search coverage, fetch failures, internal checklists or handoffs, or pointers to those records. Keep these in the operational review, not even as a disclaimer in public copy.
+- **Do not publish** confidential or nonpublic material, private correspondence, personal details unrelated to the story, or claims that cannot be supported by public evidence. Do not turn speculation, vendor promotion, or catalogue counts into news.
+- **Keep uncertainty that affects readers.** Distinguish an open proposal, a working draft, interim guidance, an adopted requirement, and a published standard. “No ETSI correction has been published” informs readers; “we could not finish checking ETSI” describes the review process and stays internal.
+
+Before approving a news PR, a maintainer MUST apply this rule to every public surface in the change. For each statement, ask: would it still be useful, intelligible, and supportable if the reader knew nothing about how this review was done? If not, leave it out or rewrite it using public evidence.
+
 ## RSS / Atom feed (changelog)
 
 The site ships an Atom news feed at `/feed.xml`, generated at build time from the top-level `changelog` in `data/eudi-documents-map.yaml`. One news briefing per release, newest first.
 
-Every data refresh, crawl or source review MUST update the changelog so the feed stays useful:
+Every public data refresh with material news MUST update the changelog. An operational review without material findings MUST NOT create a news entry.
 
-- prepend a NEW `changelog` entry for a source review; published entries may receive editorial corrections requested by the maintainer, without changing their IDs, dates or historical facts;
+- prepend a NEW `changelog` entry for material findings; published entries may receive editorial corrections requested by the maintainer, without changing their IDs, dates or historical facts;
 - `date` MUST be the review date as a quoted `"YYYY-MM-DD"` string;
 - `title` MUST be a specific journalistic headline about the development, not "Rulebook update", a date or a count of standards;
 - `slug` MUST be unique, lowercase and hyphen-separated. It determines the permanent `/news/<slug>/` URL and MUST NOT change after publication, even when a headline is corrected. The homepage features the latest story and three previous headlines; `/news/` lists the full archive;
