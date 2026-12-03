@@ -79,7 +79,7 @@ The site is built with Eleventy and Nunjucks. Its canonical data selection is ma
 - `src/news-page.njk` renders each briefing at `/news/<slug>/`; `src/news.njk` lists the archive. The homepage features the latest briefing and three previous headlines. Feed entries link to their rendered article as the original; both formats use `src/_includes/components/news-body.njk`. Each changelog entry needs a unique, permanent `slug`, so headline edits do not change shared URLs.
 - `REFRESH_PROMPT.md`: research and publication instructions for a web-enabled coding agent. Merging a reviewed news PR publishes the article, homepage, archive and RSS through the existing deployment.
 - `.bernstein/workflows/atlas-news-refresh.yaml`: [Bernstein](https://bernstein.run) runs a bounded Claude review in a read-only Actions job using `ANTHROPIC_API_KEY`. Reviews run Monday and Thursday at 06:00 UTC. If the review changes the document map and passes feed and build checks, a separate job opens a draft PR unless a news review is already open. Manual runs validate without opening a PR unless **publish** is selected. A review without material changes leaves the homepage, archive and Atom feed unchanged.
-- Source coverage notes are used only during the run, not committed, uploaded, or linked from the public briefing. The news and feed are written for readers and link directly to primary sources.
+- The [public editorial guidelines](directives/ATLAS.md#public-editorial-guidelines) govern Atlas news, its excerpts, and related public copy. Source coverage notes are used only during the run, not committed, uploaded, or linked from the briefing.
 
 ## Quick GUI guide
 
