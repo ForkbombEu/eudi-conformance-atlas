@@ -69,7 +69,7 @@ jobs:
 
       - name: Run Bernstein deterministic refresh plan
         id: bernstein
-        uses: sipyourdrink-ltd/bernstein@v4
+        uses: sipyourdrink-ltd/bernstein@9dfe6eaab1a9a28c2db521e206b097b9064ca88f # v4.0.3
         with:
           plan: plans/atlas-news-refresh.yaml
           cli: ${{ env.BERNSTEIN_CLI }}
