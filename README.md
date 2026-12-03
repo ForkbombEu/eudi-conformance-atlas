@@ -42,7 +42,7 @@ Tracking them by hand means reading PDFs, diffing EUR-Lex pages and hoping nothi
 
 Covers eIDAS Regulation (EU) 2024/1183, Implementing Regulations (EU) 2024/2977, 2024/2980, 2024/2981, 2024/2982, the EUDI ARF, ETSI TS 119 472, OpenID4VCI, OpenID4VP, SD-JWT VC, ISO/IEC 18013-5/-7 mdoc, the WE BUILD WP4 pilot work, the thirteen approved EWC EUDI Wallet RFCs and the IETF Agent-to-Wallet Protocol draft.
 
-Latest source review (3 December 2026) adds no sources and updates three records. The [briefing on key binding and type metadata](https://atlas.credimi.io/news/key-binding-and-type-metadata/) explains the Commission's interim reading of the `cnf` claim, an open question on `vct#integrity` for PID, and SD-JWT VC entering the RFC Editor queue. Coverage was partial; see `docs/atlas-source-review.md`. The published ETSI editions and recorded assessment-version pins are unchanged.
+The [briefing on key binding and type metadata](https://atlas.credimi.io/news/key-binding-and-type-metadata/) explains the Commission's interim reading of the `cnf` claim, an open question on `vct#integrity` for PID, and SD-JWT VC entering the RFC Editor queue. The published ETSI editions and recorded assessment-version pins are unchanged.
 
 ## Highlights
 
