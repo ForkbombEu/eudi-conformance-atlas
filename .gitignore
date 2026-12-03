@@ -157,6 +157,7 @@ _site/
 .codex/
 .agents/
 .sdd/
+/runs/
 
 # Agent tooling (installed by npx skills / npx impeccable)
 .claude/

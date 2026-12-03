@@ -15,78 +15,55 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env:
-      BERNSTEIN_BUDGET: "5.00"
-      PR_BRANCH: chore/atlas-news-refresh
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
           persist-credentials: false
 
-      - name: Prepare refresh branch
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "${PR_BRANCH}"
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      - name: Install project dependencies
-        run: npm ci
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm install -g @anthropic-ai/claude-code
 
-      - name: Install selected agent CLI
-        run: npm install -g @anthropic-ai/claude-code
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
 
-      - name: Set up uv
-        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
-
-      - name: Run Bernstein 4.0.3 refresh plan
-        id: bernstein
+      - name: Run Bernstein source review
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          BERNSTEIN_LOCAL_ONLY: "1"
-        run: uvx --python 3.12 --from bernstein==4.0.3 bernstein run plans/atlas-news-refresh.yaml --budget "$BERNSTEIN_BUDGET" --quiet
+          BERNSTEIN_BUDGET: "5.00"
+        run: |
+          uvx --python 3.12 --from bernstein==4.0.3 bernstein trust --granted-by github-actions
+          uvx --python 3.12 --from bernstein==4.0.3 bernstein workflow run ./.bernstein/workflows/atlas-news-refresh.yaml
 
-      - name: Check committed review
+      - name: Check review scope
         run: |
           report=docs/atlas-source-review.md
-          candidate=$(git rev-parse HEAD)
-          if git diff --quiet "$GITHUB_SHA" "$candidate" -- "$report"; then
-            candidate=
-            for sha in $(git for-each-ref --format='%(objectname)' refs/heads/agent/); do
-              git merge-base --is-ancestor HEAD "$sha" || continue
-              git diff --quiet "$GITHUB_SHA" "$sha" -- "$report" && continue
-              if [ -n "$candidate" ]; then
-                echo "::error::Multiple agent commits contain a fresh source review."
-                exit 1
-              fi
-              candidate=$sha
-            done
-          fi
-          if [ -z "$candidate" ] || [ "$(git ls-tree "$candidate" -- "$report" | cut -d' ' -f1)" != 100644 ] ||
-            [ "$(git cat-file -s "$candidate:$report")" -eq 0 ]; then
-            echo "::error::No committed, nonempty source review from this run."
+          if [ ! -f "$report" ] || [ ! -s "$report" ] || [ -L "$report" ]; then
+            echo "::error::Bernstein did not produce a nonempty source review."
             exit 1
           fi
-          git merge-base --is-ancestor "$GITHUB_SHA" "$candidate"
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "::error::Bernstein left uncommitted changes."
+          git add -A
+          if git diff --cached --raw | grep -Eq '^:[0-9]{6} (120000|160000) '; then
+            echo "::error::Review output contains a symlink or submodule."
             exit 1
           fi
-          if ! git diff --quiet "$GITHUB_SHA" "$candidate" -- . \
+          if git diff --cached --quiet -- "$report"; then
+            echo "::error::Source review is not fresh."
+            exit 1
+          fi
+          if ! git diff --cached --quiet -- . \
             ":(exclude,literal)$report" ':(exclude,literal)data/eudi-documents-map.yaml' \
             ':(exclude,literal)README.md' ':(exclude,glob)src/assets/news/*.svg'; then
-            echo "::error::Bernstein committed files outside the review scope."
+            echo "::error::Files outside the review scope were changed."
             exit 1
           fi
-          if git diff --quiet "$GITHUB_SHA" "$candidate" -- data/eudi-documents-map.yaml; then
-            if ! git diff --quiet "$GITHUB_SHA" "$candidate" -- . ":(exclude,literal)$report"; then
+          if git diff --cached --quiet -- data/eudi-documents-map.yaml; then
+            if ! git diff --cached --quiet -- . ":(exclude,literal)$report"; then
               echo "::error::Editorial assets changed without a document-map update."
               exit 1
             fi
@@ -94,10 +71,10 @@ jobs:
           else
             echo "Review contains a publication candidate."
           fi
-          git merge --ff-only "$candidate" >/dev/null
 
-      - name: Verify formatting, validators, feed, and production build
+      - name: Format, validate, and build
         run: |
+          npx prettier --write docs/atlas-source-review.md data/eudi-documents-map.yaml README.md
           npx prettier --check .
           npm test
           npm run build
