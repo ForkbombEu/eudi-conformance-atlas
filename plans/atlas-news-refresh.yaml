@@ -28,7 +28,6 @@ stages:
         role: analyst
         scope: medium
         complexity: high
-        effort: high
         files:
           - data/eudi-documents-map.yaml
         description: >
@@ -57,7 +56,6 @@ stages:
         role: docs
         scope: medium
         complexity: high
-        effort: high
         files:
           - data/eudi-documents-map.yaml
           - src/assets/news/
@@ -89,7 +87,6 @@ stages:
         role: qa
         scope: small
         complexity: low
-        effort: normal
         files:
           - data/eudi-documents-map.yaml
           - src/assets/news/
