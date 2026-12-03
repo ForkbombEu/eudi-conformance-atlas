@@ -37,6 +37,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           BERNSTEIN_BUDGET: "5.00"
         run: |
+          mkdir -m 700 .sdd
           uvx --python 3.12 --from bernstein==4.0.3 bernstein trust --granted-by github-actions
           uvx --python 3.12 --from bernstein==4.0.3 bernstein workflow run ./.bernstein/workflows/atlas-news-refresh.yaml
 
