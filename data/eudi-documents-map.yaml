@@ -4,6 +4,59 @@ description:
   A consolidated map of legal acts, implementing acts, ARF/WE BUILD documentation, cybersecurity and trust-service
   sources relevant to Credimi's EUDI conformance and interoperability evidence work.
 changelog:
+  - date: "2026-12-07"
+    slug: erratum-pid-metadata-registration-certificates
+    ai_generated: true
+    topic: ETSI profile errata
+    image: /assets/news/erratum-pid-metadata-registration-certificates.svg
+    title: Commission makes vct#integrity optional for SD-JWT VC and settles registration certificate format
+    summary:
+      Two interim Commission errata published on 4 December change how ETSI TS 119 472 is read for conformance
+      testing. Type Metadata and vct#integrity are not required for SD-JWT VC PIDs, and registration certificates
+      are carried as a JWT or CWT without extra encoding. Neither is an ETSI correction or law.
+    story:
+      - title: Type Metadata and vct#integrity are no longer required
+        source: https://github.com/eu-digital-identity-wallet/eudi-doc-standards-and-technical-specifications/issues/693
+        text:
+          The Commission published an interim erratum for ETSI TS 119 472-1 V1.2.1, clause 5.2.1.2. Until ETSI
+          revises the clause, the association of vct with SD-JWT VC Type Metadata and the vct#integrity requirement
+          do not apply to PIDs and attestations in SD-JWT VC format. The vct claim stays required and the PID base
+          type stays urn:eudi:pid:1. The Commission says EUDI Wallet conformance testing applies this reading, and
+          that it will ask ETSI to delete the requirements in a future version. This answers a community question
+          raised on 2 December about PID credentials with a URN type, for which no metadata document exists. It is
+          interim guidance with no legal effect, and the ETSI-published text remains authoritative.
+        documents:
+          - EC-STS-ERRATA
+          - ETSI-TS-119-472-1
+          - SD-JWT-VC
+      - title: Registration certificates are a JWT or CWT, encoded once
+        source: https://github.com/eu-digital-identity-wallet/eudi-doc-standards-and-technical-specifications/issues/694
+        text:
+          A second interim erratum covers ETSI TS 119 472-2 V1.2.1 and TS 119 472-3 V1.1.1. ETSI EN 319 475 allows a
+          registration certificate to be a JWT or a CWT, but the 472-2 requirement asks for the base64url encoding
+          of the serialized certificate, which would encode a JWT twice. The Commission reads the verifier_info data
+          member and the issuer_info data member as carrying a JWT-formatted registration certificate with no further
+          encoding, and the mdoc euWrprc element as a CBOR byte string holding a CWT. The erratum does not change the
+          certificate content or signature. Relying parties, issuers and wallet implementers should check what they
+          send and accept. The Commission has also said it will ask ETSI to amend the requirements.
+        documents:
+          - EC-STS-ERRATA
+          - ETSI-TS-119-472-2
+          - ETSI-TS-119-472-3
+      - title: What remains uncertain
+        text:
+          Both notes are interim Commission guidance, not ETSI corrections, and no ETSI edition has changed. The
+          472-2 erratum names V1.2.1, while Atlas records V1.3.1 (July 2026) as the latest published edition, so
+          check whether the same wording appears in the edition you test against. The timing of the permanent ETSI
+          fixes is listed in the Commission's standards roadmap. Assessment-version pins are unchanged.
+        documents:
+          - ETSI-TS-119-472-2
+    added: []
+    updated:
+      - EC-STS-ERRATA
+      - ETSI-TS-119-472-1
+      - ETSI-TS-119-472-2
+      - ETSI-TS-119-472-3
   - date: "2026-12-03"
     slug: key-binding-and-type-metadata
     ai_generated: true
@@ -1752,8 +1805,8 @@ flat_documents:
       V1.2.1 remains the latest published version. Conversion to EN 319 472-1 is at early draft v1.2.2 (9 July 2026).
       Commission interim errata 680, 682 and 684 point testing to RFC 9901, fix the referenced mdoc
       edition at ISO/IEC 18013-5:2021, and specify aka_vcts for derived SD-JWT VC types. Interim erratum 691
-      (1 December 2026) reads the cnf claim as a jwk member. Open discrepancy 692 questions vct#integrity
-      for PID. No ETSI correction published.
+      (1 December 2026) reads the cnf claim as a jwk member. Interim erratum 693 (4 December 2026) makes
+      vct#integrity and Type Metadata not applicable to SD-JWT VC PIDs and attestations. No ETSI correction published.
     summary: General profile requirements for EAA and PID.
     relevance_for_eudi: Foundation profile spec for all EAA/PID issuance.
     arf_essential_for:
@@ -1772,7 +1825,8 @@ flat_documents:
     status_date: "2026-07-31"
     status_note:
       V1.3.1 (2026-07) supersedes V1.2.1 (2026-03). Conversion to EN 319 472-2 is in progress (early draft v1.3.2,
-      2026-09-02).
+      2026-09-02). Commission interim erratum 694 (4 December 2026) reads registration certificates as a JWT
+      or CWT without extra base64url encoding; it names V1.2.1.
       Commission interim errata 681 and 682 address SD-JWT VC type matching and the mdoc edition for
       V1.2.1. V1.3.1 still does not profile vct_values. The FCAF draft reference remains V1.2.1.
     summary: Profiles for presentation of EAA or PID to Relying Parties.
@@ -1794,7 +1848,8 @@ flat_documents:
     status_note:
       V1.1.1 remains the latest published version. Conversion to EN 319 472-3 is at early draft v1.1.2 (9 July 2026).
       Commission interim erratum 681 specifies matching requested SD-JWT VC types against vct or aka_vcts
-      at issuance; it is not an ETSI correction.
+      at issuance; it is not an ETSI correction. Interim erratum 694 (4 December 2026) reads the issuer_info
+      registration certificate as a JWT with no extra base64url encoding.
     summary: Profiles for issuance of EAA or PID.
     relevance_for_eudi: Concrete issuance profile spec for Issuers.
     arf_essential_for:
