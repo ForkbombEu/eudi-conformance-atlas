@@ -42,7 +42,7 @@ Tracking them by hand means reading PDFs, diffing EUR-Lex pages and hoping nothi
 
 Covers eIDAS Regulation (EU) 2024/1183, Implementing Regulations (EU) 2024/2977, 2024/2980, 2024/2981, 2024/2982, the EUDI ARF, ETSI TS 119 472, OpenID4VCI, OpenID4VP, SD-JWT VC, ISO/IEC 18013-5/-7 mdoc, the WE BUILD WP4 pilot work, the thirteen approved EWC EUDI Wallet RFCs and the IETF Agent-to-Wallet Protocol draft.
 
-The [briefing on key binding and type metadata](https://atlas.credimi.io/news/key-binding-and-type-metadata/) explains the Commission's interim reading of the `cnf` claim, an open question on `vct#integrity` for PID, and SD-JWT VC entering the RFC Editor queue. The published ETSI editions and recorded assessment-version pins are unchanged.
+The [latest briefing](https://atlas.credimi.io/news/erratum-pid-metadata-registration-certificates/) covers two interim Commission errata of 4 December for ETSI TS 119 472 ([#693](https://github.com/eu-digital-identity-wallet/eudi-doc-standards-and-technical-specifications/issues/693) and [#694](https://github.com/eu-digital-identity-wallet/eudi-doc-standards-and-technical-specifications/issues/694)): `vct#integrity` and Type Metadata are not applied to SD-JWT VC PIDs, and registration certificates are carried as a JWT or CWT without extra encoding. Both are interim guidance, not ETSI corrections; the 472-2 erratum names V1.2.1 while V1.3.1 is the latest published edition. Published ETSI editions and assessment-version pins are unchanged.
 
 ## Highlights
 
